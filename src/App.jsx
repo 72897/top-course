@@ -5,20 +5,21 @@ import Cards from "./Components/Cards";
 import CourseDialog from "./Components/CourseDialog";
 import Spinner from "./Components/Spinner";
 import { apiUrl, filterData } from "./data.js";
-import { flatten, selectCourses } from "./courses.js";
+import { countByCategory, flatten, progressText, selectCourses, setStage } from "./courses.js";
 
-function readSaved() {
+function read(key, fallback) {
   try {
-    return JSON.parse(localStorage.getItem("savedCourses")) ?? [];
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
   } catch {
-    return [];
+    return fallback;
   }
 }
 
 const App = () => {
   const [courses, setCourses] = useState([]);
   const [status, setStatus] = useState("loading");
-  const [saved, setSaved] = useState(readSaved);
+  const [saved, setSaved] = useState(() => read("savedCourses", []));
+  const [progress, setProgress] = useState(() => read("courseProgress", {}));
   const [open, setOpen] = useState(null);
   const [filters, setFilters] = useState({
     category: filterData[0].title,
@@ -47,6 +48,10 @@ const App = () => {
     localStorage.setItem("savedCourses", JSON.stringify(saved));
   }, [saved]);
 
+  useEffect(() => {
+    localStorage.setItem("courseProgress", JSON.stringify(progress));
+  }, [progress]);
+
   const toggleSaved = (id) =>
     setSaved((prev) => (prev.includes(id) ? prev.filter((cid) => cid !== id) : [...prev, id]));
 
@@ -58,6 +63,7 @@ const App = () => {
       <Filter
         filterData={filterData}
         filters={filters}
+        counts={countByCategory(courses)}
         savedCount={saved.length}
         onChange={(change) => setFilters((prev) => ({ ...prev, ...change }))}
       />
@@ -76,6 +82,7 @@ const App = () => {
           <>
             <p className="mb-4" aria-live="polite">
               {shown.length === 0 ? "No courses match" : `${shown.length} ${shown.length === 1 ? "course" : "courses"}`}
+              {progressText(progress) && `. My progress: ${progressText(progress)}`}
             </p>
             <Cards courses={shown} saved={saved} onToggle={toggleSaved} onOpen={setOpen} />
           </>
@@ -86,6 +93,8 @@ const App = () => {
         <CourseDialog
           course={open}
           isSaved={saved.includes(open.id)}
+          stage={progress[open.id] ?? ""}
+          onStage={(stage) => setProgress((prev) => setStage(prev, open.id, stage))}
           onToggle={() => toggleSaved(open.id)}
           onClose={() => setOpen(null)}
         />

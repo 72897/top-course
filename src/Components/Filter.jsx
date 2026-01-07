@@ -1,6 +1,6 @@
 import React from "react";
 
-const Filter = ({ filterData, filters, savedCount, onChange }) => {
+const Filter = ({ filterData, filters, counts, savedCount, onChange }) => {
   const pill = (active) =>
     `text-lg px-2 py-1 rounded-md font-medium text-white bg-black/40 hover:bg-black/60 border-2 transition-all duration-300 ${
       active ? "border-white" : "border-transparent"
@@ -16,7 +16,7 @@ const Filter = ({ filterData, filters, savedCount, onChange }) => {
             aria-pressed={filters.category === data.title}
             onClick={() => onChange({ category: data.title })}
           >
-            {data.title}
+            {data.title}{counts.All > 0 && ` (${counts[data.title] ?? 0})`}
           </button>
         ))}
         <button

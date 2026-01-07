@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
-import { flatten, selectCourses } from "./courses";
+import * as rules from "./courses";
+
+const { flatten, selectCourses } = rules;
 
 const course = (id, title, description = "") => ({ id, title, description });
 const courses = flatten({
@@ -23,4 +25,17 @@ test("category and saved courses work together", () => {
 test("sorting by title", () => {
   expect(ids({ sort: "az" })).toEqual(["3", "2", "1"]);
   expect(ids({ sort: "za" })).toEqual(["1", "2", "3"]);
+});
+test("courses are counted per category", () => {
+  expect(rules.countByCategory(courses)).toEqual({ All: 3, Design: 2, Business: 1 });
+  expect(rules.countByCategory([])).toEqual({ All: 0 });
+});
+test("a course has one stage, and an empty stage removes it", () => {
+  let progress = rules.setStage({}, "1", "planned");
+  progress = rules.setStage(progress, "2", "done");
+  progress = rules.setStage(progress, "1", "done");
+  expect(rules.progressText(progress)).toBe("2 finished");
+  expect(rules.setStage(progress, "1", "")).toEqual({ 2: "done" });
+  expect(rules.setStage({}, "1", "constructor")).toEqual({});
+  expect(rules.progressText({})).toBe("");
 });

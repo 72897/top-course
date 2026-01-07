@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from "react";
+import { STAGES } from "../courses";
 
 // <dialog> gives us focus handling and closing with Escape for free
-const CourseDialog = ({ course, isSaved, onToggle, onClose }) => {
+const CourseDialog = ({ course, isSaved, stage, onStage, onToggle, onClose }) => {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -22,7 +23,13 @@ const CourseDialog = ({ course, isSaved, onToggle, onClose }) => {
         <p className="text-sm opacity-80">{course.category}</p>
         <h2 id="course-title" className="text-2xl font-bold">{course.title}</h2>
         <p className="mt-3">{course.description}</p>
-        <div className="mt-6 flex gap-3">
+        <label className="block mt-4">
+          My progress{" "}
+          <select value={stage} onChange={(event) => onStage(event.target.value)} className="px-2 py-1 rounded-md bg-white text-black">
+            {Object.entries(STAGES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <div className="mt-6 flex flex-wrap gap-3">
           <button onClick={onToggle} className="px-4 py-2 rounded-md bg-white text-black">
             {isSaved ? "Remove from saved" : "Save course"}
           </button>

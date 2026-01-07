@@ -21,3 +21,26 @@ export function selectCourses(courses, { category, query, sort, savedOnly, saved
   if (sort === "za") list.sort((a, b) => b.title.localeCompare(a.title));
   return list;
 }
+
+/** { All: 12, Design: 4, ... } so nobody opens an empty category. */
+export function countByCategory(courses) {
+  const counts = { All: courses.length };
+  for (const { category } of courses) counts[category] = (counts[category] ?? 0) + 1;
+  return counts;
+}
+
+export const STAGES = { "": "Not started", planned: "Planned", started: "In progress", done: "Finished" };
+
+/** progress is { [courseId]: stage }. Only real stages are kept, so damaged data cannot break the page. */
+export function setStage(progress, id, stage) {
+  const { [id]: _old, ...rest } = progress;
+  return stage && Object.hasOwn(STAGES, stage) ? { ...rest, [id]: stage } : rest;
+}
+
+export function progressText(progress) {
+  const count = (stage) => Object.values(progress).filter((item) => item === stage).length;
+  return Object.entries(STAGES)
+    .filter(([stage]) => stage && count(stage))
+    .map(([stage, label]) => `${count(stage)} ${label.toLowerCase()}`)
+    .join(", ");
+}
