@@ -39,3 +39,12 @@ test("a course has one stage, and an empty stage removes it", () => {
   expect(rules.setStage({}, "1", "constructor")).toEqual({});
   expect(rules.progressText({})).toBe("");
 });
+test("searched words are marked and the text stays complete", () => {
+  expect(rules.highlight("Learn C++ and C", "c++")).toEqual([
+    { text: "Learn ", hit: false },
+    { text: "C++", hit: true },
+    { text: " and C", hit: false },
+  ]);
+  expect(rules.highlight("React", "")).toEqual([{ text: "React", hit: false }]);
+  expect(rules.highlight("Banana", "an na").map((part) => part.text).join("")).toBe("Banana");
+});

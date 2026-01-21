@@ -44,3 +44,24 @@ export function progressText(progress) {
     .map(([stage, label]) => `${count(stage)} ${label.toLowerCase()}`)
     .join(", ");
 }
+
+/** Splits a text into [{ text, hit }] parts. The query is never used as a pattern, so "c++" is safe. */
+export function highlight(text, query) {
+  const words = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))].sort((a, b) => b.length - a.length);
+  const lower = text.toLowerCase();
+  const parts = [];
+  let plain = "";
+  for (let i = 0; i < text.length; ) {
+    const word = words.find((item) => lower.startsWith(item, i));
+    if (!word) {
+      plain += text[i++];
+      continue;
+    }
+    if (plain) parts.push({ text: plain, hit: false });
+    plain = "";
+    parts.push({ text: text.slice(i, i + word.length), hit: true });
+    i += word.length;
+  }
+  if (plain) parts.push({ text: plain, hit: false });
+  return parts;
+}

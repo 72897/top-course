@@ -84,7 +84,7 @@ const App = () => {
               {shown.length === 0 ? "No courses match" : `${shown.length} ${shown.length === 1 ? "course" : "courses"}`}
               {progressText(progress) && `. My progress: ${progressText(progress)}`}
             </p>
-            <Cards courses={shown} saved={saved} onToggle={toggleSaved} onOpen={setOpen} />
+            <Cards query={filters.query} courses={shown} saved={saved} onToggle={toggleSaved} onOpen={setOpen} />
           </>
         )}
       </main>
