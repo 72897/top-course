@@ -19,6 +19,7 @@ Course pages show long lists of cards. It takes many clicks to find a course on 
 - Saved courses that stay after a reload
 - Progress for every course: planned, in progress or finished
 - Full description in a dialog
+- Every course has its own link
 - Messages for failed loading and for no results
 
 ## Built with

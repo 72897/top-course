@@ -33,8 +33,11 @@ const App = () => {
     try {
       const res = await fetch(apiUrl);
       if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-      setCourses(flatten((await res.json()).data));
+      const list = flatten((await res.json()).data);
+      setCourses(list);
       setStatus("ready");
+      const wanted = new URLSearchParams(window.location.search).get("course");
+      setOpen(list.find((course) => String(course.id) === wanted) ?? null);
     } catch {
       setStatus("failed");
     }
@@ -51,6 +54,15 @@ const App = () => {
   useEffect(() => {
     localStorage.setItem("courseProgress", JSON.stringify(progress));
   }, [progress]);
+
+  // The address always names the open course, so it can be copied or bookmarked
+  const openCourse = (course) => {
+    setOpen(course);
+    const url = new URL(window.location.href);
+    if (course) url.searchParams.set("course", course.id);
+    else url.searchParams.delete("course");
+    window.history.replaceState(null, "", url);
+  };
 
   const toggleSaved = (id) =>
     setSaved((prev) => (prev.includes(id) ? prev.filter((cid) => cid !== id) : [...prev, id]));
@@ -84,7 +96,7 @@ const App = () => {
               {shown.length === 0 ? "No courses match" : `${shown.length} ${shown.length === 1 ? "course" : "courses"}`}
               {progressText(progress) && `. My progress: ${progressText(progress)}`}
             </p>
-            <Cards query={filters.query} courses={shown} saved={saved} onToggle={toggleSaved} onOpen={setOpen} />
+            <Cards query={filters.query} courses={shown} saved={saved} onToggle={toggleSaved} onOpen={openCourse} />
           </>
         )}
       </main>
@@ -96,7 +108,7 @@ const App = () => {
           stage={progress[open.id] ?? ""}
           onStage={(stage) => setProgress((prev) => setStage(prev, open.id, stage))}
           onToggle={() => toggleSaved(open.id)}
-          onClose={() => setOpen(null)}
+          onClose={() => openCourse(null)}
         />
       )}
     </div>
