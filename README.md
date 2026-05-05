@@ -17,6 +17,7 @@ Course pages show long lists of cards. It takes many clicks to find a course on 
 - Search together with category filters
 - Sorting
 - Saved courses that stay after a reload
+- A private note for every course
 - Progress for every course: planned, in progress or finished
 - Full description in a dialog
 - Every course has its own link

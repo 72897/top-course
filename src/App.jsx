@@ -20,6 +20,7 @@ const App = () => {
   const [status, setStatus] = useState("loading");
   const [saved, setSaved] = useState(() => read("savedCourses", []));
   const [progress, setProgress] = useState(() => read("courseProgress", {}));
+  const [notes, setNotes] = useState(() => read("courseNotes", {}));
   const [open, setOpen] = useState(null);
   const [filters, setFilters] = useState({
     category: filterData[0].title,
@@ -54,6 +55,10 @@ const App = () => {
   useEffect(() => {
     localStorage.setItem("courseProgress", JSON.stringify(progress));
   }, [progress]);
+
+  useEffect(() => {
+    localStorage.setItem("courseNotes", JSON.stringify(notes));
+  }, [notes]);
 
   // The address always names the open course, so it can be copied or bookmarked
   const openCourse = (course) => {
@@ -105,6 +110,8 @@ const App = () => {
         <CourseDialog
           course={open}
           isSaved={saved.includes(open.id)}
+          note={notes[open.id] ?? ""}
+          onNote={(text) => setNotes((prev) => ({ ...prev, [open.id]: text || undefined }))}
           stage={progress[open.id] ?? ""}
           onStage={(stage) => setProgress((prev) => setStage(prev, open.id, stage))}
           onToggle={() => toggleSaved(open.id)}

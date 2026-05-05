@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { STAGES } from "../courses";
 
 // <dialog> gives us focus handling and closing with Escape for free
-const CourseDialog = ({ course, isSaved, stage, onStage, onToggle, onClose }) => {
+const CourseDialog = ({ course, isSaved, note, onNote, stage, onStage, onToggle, onClose }) => {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -28,6 +28,17 @@ const CourseDialog = ({ course, isSaved, stage, onStage, onToggle, onClose }) =>
           <select value={stage} onChange={(event) => onStage(event.target.value)} className="px-2 py-1 rounded-md bg-white text-black">
             {Object.entries(STAGES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
+        </label>
+        <label className="block mt-4">
+          My note
+          <textarea
+            value={note}
+            maxLength={500}
+            rows={3}
+            onChange={(event) => onNote(event.target.value)}
+            placeholder="Only saved in this browser"
+            className="block w-full mt-1 p-2 rounded-md bg-white text-black"
+          />
         </label>
         <div className="mt-6 flex flex-wrap gap-3">
           <button onClick={onToggle} className="px-4 py-2 rounded-md bg-white text-black">
