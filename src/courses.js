@@ -65,3 +65,14 @@ export function highlight(text, query) {
   if (plain) parts.push({ text: plain, hit: false });
   return parts;
 }
+
+export function studyPlan(courses, saved, progress = {}, notes = {}) {
+  const lines = courses
+    .filter((course) => saved.includes(course.id))
+    .map((course) => {
+      const stage = progress[course.id] ? ` (${STAGES[progress[course.id]].toLowerCase()})` : "";
+      const note = notes[course.id] ? `\n  Note: ${notes[course.id]}` : "";
+      return `- ${course.title}${stage}${note}`;
+    });
+  return lines.length ? ["My study plan", ...lines].join("\n") : "";
+}

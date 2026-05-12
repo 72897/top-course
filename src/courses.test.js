@@ -48,3 +48,9 @@ test("searched words are marked and the text stays complete", () => {
   expect(rules.highlight("React", "")).toEqual([{ text: "React", hit: false }]);
   expect(rules.highlight("Banana", "an na").map((part) => part.text).join("")).toBe("Banana");
 });
+test("the study plan has only saved courses, with stage and note", () => {
+  expect(rules.studyPlan(courses, ["2", "3"], { 3: "started" }, { 2: "after exams" })).toBe(
+    "My study plan\n- Colour\n  Note: after exams\n- Accounting (in progress)"
+  );
+  expect(rules.studyPlan(courses, [])).toBe("");
+});

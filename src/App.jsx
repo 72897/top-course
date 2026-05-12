@@ -5,7 +5,7 @@ import Cards from "./Components/Cards";
 import CourseDialog from "./Components/CourseDialog";
 import Spinner from "./Components/Spinner";
 import { apiUrl, filterData } from "./data.js";
-import { countByCategory, flatten, progressText, selectCourses, setStage } from "./courses.js";
+import { countByCategory, flatten, progressText, selectCourses, setStage, studyPlan } from "./courses.js";
 
 function read(key, fallback) {
   try {
@@ -60,6 +60,16 @@ const App = () => {
     localStorage.setItem("courseNotes", JSON.stringify(notes));
   }, [notes]);
 
+  const [copied, setCopied] = useState("");
+  const copyPlan = async () => {
+    try {
+      await navigator.clipboard.writeText(studyPlan(courses, saved, progress, notes));
+      setCopied("Copied");
+    } catch {
+      setCopied("Your browser did not allow copying");
+    }
+  };
+
   // The address always names the open course, so it can be copied or bookmarked
   const openCourse = (course) => {
     setOpen(course);
@@ -101,6 +111,12 @@ const App = () => {
               {shown.length === 0 ? "No courses match" : `${shown.length} ${shown.length === 1 ? "course" : "courses"}`}
               {progressText(progress) && `. My progress: ${progressText(progress)}`}
             </p>
+            {filters.savedOnly && saved.length > 0 && (
+              <p className="mb-4">
+                <button onClick={copyPlan} className="px-4 py-2 rounded-md bg-bgDark">Copy as study plan</button>{" "}
+                <span role="status">{copied}</span>
+              </p>
+            )}
             <Cards query={filters.query} courses={shown} saved={saved} onToggle={toggleSaved} onOpen={openCourse} />
           </>
         )}
