@@ -1,0 +1,38 @@
+import React, { useEffect, useRef } from "react";
+
+// <dialog> gives us focus handling and closing with Escape for free
+const CourseDialog = ({ course, isSaved, onToggle, onClose }) => {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog.open) dialog.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="course-title"
+      onClose={onClose}
+      onClick={(event) => event.target === ref.current && ref.current.close()}
+      className="m-auto w-11/12 max-w-xl rounded-md bg-bgDark text-white backdrop:bg-black/60"
+    >
+      <img src={course.image.url} alt={course.image.alt || course.title} className="w-full max-h-72 object-cover" />
+      <div className="p-6">
+        <p className="text-sm opacity-80">{course.category}</p>
+        <h2 id="course-title" className="text-2xl font-bold">{course.title}</h2>
+        <p className="mt-3">{course.description}</p>
+        <div className="mt-6 flex gap-3">
+          <button onClick={onToggle} className="px-4 py-2 rounded-md bg-white text-black">
+            {isSaved ? "Remove from saved" : "Save course"}
+          </button>
+          <button onClick={() => ref.current.close()} className="px-4 py-2 rounded-md border">
+            Close
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+};
+
+export default CourseDialog;
