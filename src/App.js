@@ -10,20 +10,21 @@ import { useEffect, useState } from "react";
 const App = () => {
   // const [courses, setCourses] = useState(null);
   const [courses, setCourses] = useState([]);
-  const [laoding, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState(filterData[0].title);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
       const output = await res.json();
 
       // Save data
       setCourses(output.data);
       // setCourses(output);
     } catch (err) {
-      toast.error("nwtwork dikkat kr ra");
+      toast.error("Could not load courses. Please try again.");
     }
     setLoading(false);
   };
@@ -48,7 +49,7 @@ const App = () => {
           </div>
 
           <div className="w-11/12 max-w-[1200px] min-h-[50vh] mx-auto flex flex-wrap justify-center items-center">
-            {laoding ? (
+            {loading ? (
               <Spinner />
             ) : (
               <Cards courses={courses} category={category} />

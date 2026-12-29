@@ -20,7 +20,7 @@ const Cards = (props) => {
       return allCourses;
     } else {
       //specific category data pass
-      return courses[category];
+      return courses[category] || [];
     }
   }
 

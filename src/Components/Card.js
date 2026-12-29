@@ -26,7 +26,7 @@ const Card = (props) => {
   return (
     <div className="bg-bgDark w-[300px]  bg-opacity-80 rounded-md overflow-hidden">
       <div className="relative ">
-        <img src={props.course.image.url}></img>
+        <img src={props.course.image.url} alt={props.course.image.alt || props.course.title}></img>
       </div>
       <div className="rounded-full w-[40px] h-[40px] bg-white absolute  grid place-items-center ">
         <button onClick={clickHandler}>
